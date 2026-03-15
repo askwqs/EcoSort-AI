@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSort AI ♻️ - Умный помощник по сортировке мусора с геолокацией</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --blue: #3498db;
+            --yellow: #f1c40f;
+            --orange: #e67e22;
+            --purple: #9b59b6;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .recyclable {
+            border-left: 5px solid var(--green);
+        }
+        
+        .non-recyclable {
+            border-left: 5px solid var(--red);
+        }
+        
+        .btn-eco {
+            background: linear-gradient(45deg, var(--green), #27ae60);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-eco:hover {
+            background: linear-gradient(45deg, #27ae60, var(--green));
+            transform: scale(1.05);
+            color: white;
+        }
+        
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(52, 152, 219, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: #2980b9;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .recyclable-badge {
+            background-color: var(--green);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .non-recyclable-badge {
+            background-color: var(--red);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .confidence-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 5px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+        
+        .history-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .bin-color-badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin: 2px;
+        }
+        
+        .bin-yellow { background-color: #f1c40f; color: #000; }
+        .bin-green { background-color: #2ecc71; }
+        .bin-blue { background-color: #3498db; }
+        .bin-gray { background-color: #7f8c8d; }
+        .bin-black { background-color: #2c3e50; }
+        .bin-orange { background-color: #e67e22; }
+        .bin-red { background-color: #e74c3c; }
+        .bin-brown { background-color: #a0522d; }
+        
+        .location-pin {
+            color: #e74c3c;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .city-comparison {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .recycling-point {
+            background: #f8f9fa;
+            border-left: 4px solid #2ecc71;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+        }
+        
+        .material-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+        
+        .nav-tabs .nav-link {
+            border-radius: 10px 10px 0 0;
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            background: white;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .impact-box {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-5 fw-bold">
+                    <i class="fas fa-recycle text-success"></i> EcoSort AI
+                    <span class="badge bg-info ms-2">+ Геолокация</span>
+                </h1>
+                <p class="lead text-muted">Умный помощник для сортировки мусора с учетом вашего города</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card mb-4" id="locationPanel">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="fas fa-map-marker-alt location-pin"></i> Ваше местоположение</h4>
+                        <span class="badge bg-info" id="locationStatus">Определяем...</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="locationInfo">
+                            <div class="text-center py-3">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Загрузка...</span>
+                                </div>
+                                <p class="mt-2 text-muted">Определяем ваш город...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-2">
+                                <button class="btn btn-outline-primary w-100" onclick="detectLocation()">
+                                    <i class="fas fa-location-arrow"></i> Определить автоматически
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-outline-secondary w-100" data-bs-toggle="modal" data-bs-target="#locationModal">
+                                    <i class="fas fa-edit"></i> Указать вручную
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="regionalAdvice" class="mt-3 d-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0"><i class="fas fa-camera"></i> Анализ отхода</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-area mb-4" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                            <h5>Перетащите фото сюда или нажмите для выбора</h5>
+                            <p class="text-muted">Поддерживаются: JPG, PNG, GIF (макс. 16MB)</p>
+                            <input type="file" id="fileInput" accept="image/*" class="d-none">
+                            <button class="btn btn-eco mt-3" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-folder-open"></i> Выбрать файл
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <p class="text-muted">Или протестируйте на примере:</p>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-outline-primary btn-sm" onclick="testSample(0)">
+                                    <i class="fas fa-wine-bottle"></i> Бутылка
+                                </button>
+                                <button class="btn btn-outline-success btn-sm" onclick="testSample(1)">
+                                    <i class="fas fa-file-alt"></i> Бумага
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm" onclick="testSample(2)">
+                                    <i class="fas fa-beer"></i> Банка
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="testSample(3)">
+                                    <i class="fas fa-banana"></i> Органика
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="resultContainer" class="d-none">
+                            <div class="card" id="resultCard">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4 text-center">
+                                            <img id="resultImage" src="" class="img-fluid rounded mb-3" alt="Анализируемое изображение" style="max-height: 250px; object-fit: contain;">
+                                            <div id="locationSpecificBadge" class="badge bg-info mb-2 d-none"></div>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h3 id="resultTitle" class="mb-0"></h3>
+                                                <span id="recyclableBadge" class="badge"></span>
+                                            </div>
+                                            <div class="confidence-bar">
+                                                <div id="confidenceFill" class="confidence-fill" style="width: 0%"></div>
+                                            </div>
+                                            <p class="text-muted mb-3">Уверенность модели: <span id="confidenceText">0%</span></p>
+                                            <div class="info-box">
+                                                <h6><i class="fas fa-info-circle text-primary"></i> Описание материала:</h6>
+                                                <p id="materialDescription" class="mb-0"></p>
+                                            </div>
+                                            <div class="info-box">
+                                                <h6><i class="fas fa-trash-alt text-warning"></i> Инструкции по утилизации:</h6>
+                                                <p id="materialInstructions" class="mb-0"></p>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <div class="info-box">
+                                                        <h6><i class="fas fa-recycle text-success"></i> Перерабатывается:</h6>
+                                                        <p id="materialRecyclable" class="mb-0"></p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="info-box">
+                                                        <h6><i class="fas fa-trash-restore text-info"></i> Контейнер:</h6>
+                                                        <div id="materialBin" class="mb-0"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="impact-box">
+                                                <h6><i class="fas fa-seedling"></i> Экологическое воздействие:</h6>
+                                                <p id="materialImpact" class="mb-0"></p>
+                                            </div>
+                                            <div class="mb-3 d-none" id="recyclingPointsContainer">
+                                                <h6><i class="fas fa-map-marker-alt text-danger"></i> Ближайшие пункты приема:</h6>
+                                                <div id="recyclingPoints"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="loadingIndicator" class="text-center d-none">
+                            <div class="spinner-border text-success" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                            <p class="mt-3">AI анализирует изображение... Это может занять несколько секунд.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header bg-white p-0">
+                        <ul class="nav nav-tabs" id="infoTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="rules-tab" data-bs-toggle="tab" data-bs-target="#rules" type="button">
+                                    <i class="fas fa-book"></i> Правила по городам
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="compare-tab" data-bs-toggle="tab" data-bs-target="#compare" type="button">
+                                    <i class="fas fa-balance-scale"></i> Сравнение
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="cities-tab" data-bs-toggle="tab" data-bs-target="#cities" type="button">
+                                    <i class="fas fa-city"></i> Города
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="knowledge-tab" data-bs-toggle="tab" data-bs-target="#knowledge" type="button">
+                                    <i class="fas fa-database"></i> База знаний
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="tab-content" id="infoTabsContent">
+                            <div class="tab-pane fade show active" id="rules" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Материал</th>
+                                                <th>Москва</th>
+                                                <th>СПб</th>
+                                                <th>Казань</th>
+                                                <th>Минск</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="rulesTable">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="compare" role="tabpanel">
+                                <div class="mb-3">
+                                    <label class="form-label">Выберите материал для сравнения:</label>
+                                    <select class="form-select" id="compareMaterial" onchange="compareCities()">
+                                        <option value="Пластик PET (1)">Пластик PET (1)</option>
+                                        <option value="Тетрапак">Тетрапак</option>
+                                        <option value="Органика">Органика</option>
+                                        <option value="Стекло">Стекло</option>
+                                        <option value="Бумага/Картон">Бумага/Картон</option>
+                                        <option value="Металл">Металл</option>
+                                    </select>
+                                </div>
+                                <div id="comparisonResult"></div>
+                            </div>
+                            <div class="tab-pane fade" id="cities" role="tabpanel">
+                                <div class="row" id="citiesList">
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="knowledge" role="tabpanel">
+                                <div id="knowledgeBase">
+                                    <div class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Загрузка...</span>
+                                        </div>
+                                        <p class="mt-2">Загружаем базу знаний...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0"><i class="fas fa-chart-bar"></i> Статистика</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="stat-card">
+                                    <h2 id="statTotal" class="fw-bold">0</h2>
+                                    <p class="text-muted mb-0">Всего анализов</p>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="stat-card">
+                                    <h2 id="statRecyclable" class="fw-bold text-success">0</h2>
+                                    <p class="text-muted mb-0">Перерабатываемых</p>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="stat-card">
+                                    <h2 id="statWithLocation" class="fw-bold text-info">0</h2>
+                                    <p class="text-muted mb-0">С геолокацией</p>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="stat-card">
+                                    <h2 id="statAccuracy" class="fw-bold text-warning">0%</h2>
+                                    <p class="text-muted mb-0">Точность</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0"><i class="fas fa-history"></i> История анализов</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="historyList" style="max-height: 300px; overflow-y: auto;">
+                            <div class="text-center p-4 text-muted">История анализов пуста</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <h5><i class="fas fa-bolt"></i> Быстрые действия</h5>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-info btn-sm" onclick="loadRecyclingPoints()">
+                                <i class="fas fa-map-marked-alt"></i> Найти пункты приема
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="loadCityRules()">
+                                <i class="fas fa-city"></i> Правила моего города
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm" onclick="getRegionalAdvice()">
+                                <i class="fas fa-info-circle"></i> Советы по региону
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" onclick="showKnowledgeBase()">
+                                <i class="fas fa-database"></i> База знаний
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="mt-4 pt-4 border-top text-center">
+            <p class="text-muted">
+                <i class="fas fa-graduation-cap"></i> Школьный проект "AI-помощник с геолокацией" • 
+                ♻️ Учитывает региональные правила • 🌍 Сделано для планеты
+            </p>
+        </footer>
+    </div>
+    <div class="modal fade" id="locationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-map-marked-alt"></i> Укажите ваш город</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Страна</label>
+                        <select class="form-select" id="countrySelect">
+                            <option value="Россия" selected>Россия</option>
+                            <option value="Беларусь">Беларусь</option>
+                            <option value="Казахстан">Казахстан</option>
+                            <option value="Украина">Украина</option>
+                            <option value="Другая">Другая страна</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Город</label>
+                        <input type="text" class="form-control" id="cityInput" placeholder="Например: Москва" list="citiesListData">
+                        <datalist id="citiesListData">
+                        </datalist>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Регион (необязательно)</label>
+                        <input type="text" class="form-control" id="regionInput" placeholder="Например: Московская область">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="setManualLocation()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="pointsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-map-marked-alt"></i> Ближайшие пункты приема</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="pointsList">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                            <p class="mt-2">Ищем ближайшие пункты...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="knowledgeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-database"></i> Полная база знаний</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="fullKnowledgeBase">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentLocation = null;
+        document.addEventListener('DOMContentLoaded', function() {
+            detectLocation();
+            updateStatistics();
+            loadHistory();
+            loadRulesTable();
+            loadCitiesList();
+            loadKnowledgeBase();
+            setupFileUpload();
+        });
+        
+        function detectLocation() {
+            document.getElementById('locationStatus').textContent = 'Определяем...';
+            
+            fetch('/location/detect')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success || data.default) {
+                        updateLocationInfo(data);
+                        if (data.city) {
+                            loadRegionalAdvice(data.city, data.country);
+                        }
+                    } else {
+                        showLocationError();
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка определения местоположения:', error);
+                    showLocationError();
+                });
+        }
+        
+        function updateLocationInfo(location) {
+            currentLocation = location;
+            const locationInfo = document.getElementById('locationInfo');
+            const locationStatus = document.getElementById('locationStatus');
+            
+            let html = '';
+            let statusText = '';
+            let statusClass = '';
+            
+            if (location.test_data) {
+                statusText = 'Тестовые данные';
+                statusClass = 'bg-warning';
+            } else if (location.user_provided) {
+                statusText = 'Вручную';
+                statusClass = 'bg-info';
+            } else if (location.default) {
+                statusText = 'По умолчанию';
+                statusClass = 'bg-secondary';
+            } else {
+                statusText = 'Автоматически';
+                statusClass = 'bg-success';
+            }
+            
+            locationStatus.textContent = statusText;
+            locationStatus.className = `badge ${statusClass}`;
+            
+            html = `
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-city"></i> ${location.city}, ${location.country}</h5>
+                    ${location.region ? `<p class="mb-1"><small><i class="fas fa-globe"></i> Регион: ${location.region}</small></p>` : ''}
+                    ${location.lat ? `<p class="mb-1"><small><i class="fas fa-map-pin"></i> Координаты: ${location.lat.toFixed(4)}, ${location.lon.toFixed(4)}</small></p>` : ''}
+                    ${location.user_provided ? '<p class="mb-0"><small><i class="fas fa-user-edit"></i> Указано вручную</small></p>' : ''}
+                    ${location.test_data ? '<p class="mb-0"><small><i class="fas fa-vial"></i> Тестовые данные для разработки</small></p>' : ''}
+                </div>
+            `;
+            
+            locationInfo.innerHTML = html;
+            localStorage.setItem('userLocation', JSON.stringify(location));
+        }
+        
+        function showLocationError() {
+            document.getElementById('locationStatus').textContent = 'Ошибка';
+            document.getElementById('locationStatus').className = 'badge bg-danger';
+            
+            const locationInfo = document.getElementById('locationInfo');
+            locationInfo.innerHTML = `
+                <div class="alert alert-warning">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Не удалось определить местоположение</h5>
+                    <p class="mb-0">Пожалуйста, укажите ваш город вручную для получения точной информации о переработке.</p>
+                </div>
+            `;
+        }
+        
+        function setManualLocation() {
+            const country = document.getElementById('countrySelect').value;
+            const city = document.getElementById('cityInput').value;
+            const region = document.getElementById('regionInput').value;
+            
+            if (!city) {
+                alert('Пожалуйста, укажите город');
+                return;
+            }
+            
+            fetch('/location/set', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    country: country,
+                    city: city,
+                    region: region
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateLocationInfo(data.location);
+                    loadRegionalAdvice(city, country);
+                    $('#locationModal').modal('hide');
+                }
+            })
+            .catch(error => {
+                alert('Ошибка сохранения местоположения: ' + error);
+            });
+        }
+        
+        function loadRegionalAdvice(city, country) {
+            fetch('/advice/regional')
+                .then(response => response.json())
+                .then(data => {
+                    const adviceContainer = document.getElementById('regionalAdvice');
+                    
+                    let html = '<div class="alert alert-success">';
+                    html += `<h6><i class="fas fa-info-circle"></i> Особенности переработки в ${city}:</h6>`;
+                    html += '<ul class="mb-0">';
+                    
+                    data.tips.forEach(tip => {
+                        html += `<li>${tip}</li>`;
+                    });
+                    
+                    html += '</ul>';
+                    
+                    if (data.general && data.general.length > 0) {
+                        html += '<hr class="my-2">';
+                        data.general.forEach(item => {
+                            html += `<small class="d-block">${item}</small>`;
+                        });
+                    }
+                    
+                    html += '</div>';
+                    
+                    adviceContainer.innerHTML = html;
+                    adviceContainer.classList.remove('d-none');
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки советов:', error);
+                });
+        }
+
+        function setupFileUpload() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    uploadFile(e.target.files[0]);
+                }
+            });
+            
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.2)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    uploadFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+        
+        function uploadFile(file) {
+            if (!file.type.match('image.*')) {
+                alert('Пожалуйста, выберите изображение (JPG, PNG, GIF)!');
+                return;
+            }
+            showLoading(true);
+            const location = currentLocation || JSON.parse(localStorage.getItem('userLocation') || '{}');
+            const formData = new FormData();
+            formData.append('file', file);
+            if (location.city && location.country) {
+                formData.append('city', location.city);
+                formData.append('country', location.country);
+                if (location.region) {
+                    formData.append('region', location.region);
+                }
+            }
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                showLoading(false);
+                displayResult(data);
+                updateStatistics();
+                loadHistory();
+                
+                if (currentLocation && data.category) {
+                    loadRecyclingPointsForMaterial(data.category.name);
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                console.error('Ошибка при анализе изображения:', error);
+                alert('Ошибка при анализе изображения. Попробуйте ещё раз.');
+            });
+        }
+        
+        function testSample(sampleType) {
+            showLoading(true);
+            
+            fetch(`/analyze/sample/${sampleType}`)
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    displayResult(data);
+                    updateStatistics();
+                    loadHistory();
+                })
+                .catch(error => {
+                    showLoading(false);
+                    console.error('Ошибка теста:', error);
+                    alert('Ошибка при тестовом анализе');
+                });
+        }
+        
+        function displayResult(data) {
+            const container = document.getElementById('resultContainer');
+            const card = document.getElementById('resultCard');
+            const category = data.category || {};
+            const recyclingInfo = data.recycling_info || {};
+            
+            if (data.image_url) {
+                document.getElementById('resultImage').src = data.image_url;
+            }
+            
+            document.getElementById('resultTitle').textContent = category.emoji + ' ' + category.name;
+            
+            const confidencePercent = Math.round(data.confidence * 100);
+            document.getElementById('confidenceFill').style.width = confidencePercent + '%';
+            document.getElementById('confidenceText').textContent = confidencePercent + '%';
+            
+            const badge = document.getElementById('recyclableBadge');
+            const isRecyclable = recyclingInfo.recyclable;
+            
+            if (isRecyclable) {
+                badge.textContent = '♻️ Перерабатывается';
+                badge.className = 'recyclable-badge';
+                card.className = 'card recyclable';
+            } else {
+                badge.textContent = '⚠️ Не перерабатывается';
+                badge.className = 'non-recyclable-badge';
+                card.className = 'card non-recyclable';
+            }
+            
+            document.getElementById('materialDescription').textContent = data.description || 'Описание материала отсутствует';
+            document.getElementById('materialInstructions').textContent = data.instructions || 'Инструкции по утилизации отсутствуют';
+            
+            const recyclableText = isRecyclable ? '✅ ДА, перерабатывается' : '❌ НЕТ, не перерабатывается';
+            if (recyclingInfo.location_specific && currentLocation) {
+                document.getElementById('materialRecyclable').innerHTML = `
+                    ${recyclableText}<br>
+                    <small class="text-muted">(в ${currentLocation.city})</small>
+                `;
+                document.getElementById('locationSpecificBadge').textContent = `Для ${currentLocation.city}`;
+                document.getElementById('locationSpecificBadge').classList.remove('d-none');
+            } else {
+                document.getElementById('materialRecyclable').textContent = recyclableText;
+                document.getElementById('locationSpecificBadge').classList.add('d-none');
+            }
+            
+            const binColor = recyclingInfo.bin_color || data.bin_color || 'Не указан';
+            const binClass = getBinColorClass(binColor);
+            document.getElementById('materialBin').innerHTML = `
+                <span class="bin-color-badge bin-${binClass}">${binColor}</span>
+                ${recyclingInfo.notes ? `<br><small class="text-muted">${recyclingInfo.notes}</small>` : ''}
+            `;
+            
+            document.getElementById('materialImpact').textContent = data.impact || 'Экологическое воздействие не указано';
+            
+            // Показываем контейнер
+            container.classList.remove('d-none');
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function getBinColorClass(color) {
+            const colors = {
+                'Жёлтый': 'yellow',
+                'Зелёный': 'green',
+                'Синий': 'blue',
+                'Серый': 'gray',
+                'Чёрный': 'black',
+                'Оранжевый': 'orange',
+                'Красный': 'red',
+                'Коричневый': 'brown'
+            };
+            return colors[color] || 'gray';
+        }
+        
+        function loadRecyclingPoints() {
+            if (!currentLocation) {
+                alert('Пожалуйста, сначала укажите ваш город');
+                return;
+            }
+            
+            $('#pointsModal').modal('show');
+            
+            fetch(`/recycling/points?lat=${currentLocation.lat || 0}&lon=${currentLocation.lon || 0}`)
+                .then(response => response.json())
+                .then(data => {
+                    const pointsList = document.getElementById('pointsList');
+                    
+                    if (data.points.length === 0) {
+                        pointsList.innerHTML = `
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Не найдено пунктов приема поблизости
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    let html = '';
+                    data.points.forEach(point => {
+                        html += `
+                            <div class="recycling-point">
+                                <h6><i class="fas fa-map-marker-alt text-danger"></i> ${point.name}</h6>
+                                <p class="mb-1"><i class="fas fa-road"></i> ${point.address}</p>
+                                <p class="mb-1"><i class="fas fa-phone"></i> ${point.phone}</p>
+                                <p class="mb-1"><i class="fas fa-clock"></i> ${point.hours}</p>
+                                <p class="mb-0"><i class="fas fa-recycle"></i> Принимают: ${point.materials.join(', ')}</p>
+                                <small class="text-muted"><i class="fas fa-walking"></i> ${point.distance} км от вас</small>
+                            </div>
+                        `;
+                    });
+                    
+                    pointsList.innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('pointsList').innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-times-circle"></i>
+                            Ошибка загрузки пунктов приема: ${error.message}
+                        </div>
+                    `;
+                });
+        }
+        
+        function loadRecyclingPointsForMaterial(material) {
+            const container = document.getElementById('recyclingPointsContainer');
+            const pointsDiv = document.getElementById('recyclingPoints');
+            
+            if (!currentLocation) {
+                container.classList.add('d-none');
+                return;
+            }
+            
+            container.classList.remove('d-none');
+            pointsDiv.innerHTML = `
+                <div class="text-center py-2">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                    <small class="text-muted ms-2">Ищем пункты приема...</small>
+                </div>
+            `;
+            
+            fetch(`/recycling/points?lat=${currentLocation.lat || 0}&lon=${currentLocation.lon || 0}&material=${encodeURIComponent(material)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.points.length === 0) {
+                        pointsDiv.innerHTML = `
+                            <div class="alert alert-warning py-2">
+                                <small><i class="fas fa-info-circle"></i> Нет ближайших пунктов приема для этого материала</small>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    let html = '';
+                    data.points.slice(0, 3).forEach(point => {
+                        html += `
+                            <div class="recycling-point mb-2">
+                                <small><strong>${point.name}</strong></small><br>
+                                <small class="text-muted">${point.address}</small><br>
+                                <small class="text-muted">${point.distance} км • ${point.phone}</small>
+                            </div>
+                        `;
+                    });
+                    
+                    if (data.points.length > 3) {
+                        html += `
+                            <button class="btn btn-sm btn-outline-primary w-100 mt-2" onclick="loadRecyclingPoints()">
+                                <small>Показать все ${data.points.length} пунктов</small>
+                            </button>
+                        `;
+                    }
+                    
+                    pointsDiv.innerHTML = html;
+                })
+                .catch(error => {
+                    pointsDiv.innerHTML = `
+                        <div class="alert alert-danger py-2">
+                            <small><i class="fas fa-exclamation-triangle"></i> Не удалось загрузить пункты приема</small>
+                        </div>
+                    `;
+                });
+        }
+        
+        function compareCities() {
+            const material = document.getElementById('compareMaterial').value;
+            const city1 = currentLocation?.city || 'Москва';
+            const city2 = city1 === 'Москва' ? 'Санкт-Петербург' : 'Москва';
+            
+            fetch(`/recycling/compare?material=${encodeURIComponent(material)}&city1=${encodeURIComponent(city1)}&city2=${encodeURIComponent(city2)}`)
+                .then(response => response.json())
+                .then(data => {
+                    const comparisonDiv = document.getElementById('comparisonResult');
+                    
+                    let html = `
+                        <div class="city-comparison">
+                            <h5><i class="fas fa-balance-scale"></i> Сравнение правил</h5>
+                            <p class="mb-2">Материал: <strong>${material}</strong></p>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <i class="fas fa-city"></i> ${city1}
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Перерабатывается:</strong> ${data[city1].recyclable ? '✅ Да' : '❌ Нет'}</p>
+                                        <p><strong>Контейнер:</strong> <span class="bin-color-badge bin-${getBinColorClass(data[city1].bin_color)}">${data[city1].bin_color}</span></p>
+                                        <p><small>${data[city1].notes}</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-info text-white">
+                                        <i class="fas fa-city"></i> ${city2}
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Перерабатывается:</strong> ${data[city2].recyclable ? '✅ Да' : '❌ Нет'}</p>
+                                        <p><strong>Контейнер:</strong> <span class="bin-color-badge bin-${getBinColorClass(data[city2].bin_color)}">${data[city2].bin_color}</span></p>
+                                        <p><small>${data[city2].notes}</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (data.difference) {
+                        html += `
+                            <div class="alert alert-warning mt-3">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Внимание!</strong> Правила переработки этого материала различаются в этих городах.
+                            </div>
+                        `;
+                    }
+                    
+                    comparisonDiv.innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('comparisonResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            Ошибка сравнения городов: ${error.message}
+                        </div>
+                    `;
+                });
+        }
+        
+        function loadKnowledgeBase() {
+            fetch('/database')
+                .then(response => response.json())
+                .then(data => {
+                    const knowledgeTab = document.getElementById('knowledgeBase');
+                    let html = '<div class="row">';
+                    
+                    Object.entries(data).slice(0, 6).forEach(([material, info]) => {
+                        html += `
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header ${info.recyclable ? 'bg-success' : 'bg-danger'} text-white">
+                                        <h6 class="mb-0">${material}</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><small><strong>Описание:</strong> ${info.description}</small></p>
+                                        <p><small><strong>Контейнер:</strong> ${info.bin_color}</small></p>
+                                        <button class="btn btn-sm btn-outline-primary w-100 mt-2" onclick="showMaterialDetails('${material}')">
+                                            <small>Подробнее</small>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    knowledgeTab.innerHTML = html;
+                    
+                    let fullHtml = '<div class="row">';
+                    Object.entries(data).forEach(([material, info]) => {
+                        fullHtml += `
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header ${info.recyclable ? 'bg-success' : 'bg-danger'} text-white">
+                                        <h6 class="mb-0">${material}</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><small><strong>Описание:</strong> ${info.description}</small></p>
+                                        <p><small><strong>Инструкции:</strong> ${info.instructions}</small></p>
+                                        <p><small><strong>Контейнер:</strong> ${info.bin_color}</small></p>
+                                        <p><small><strong>Воздействие:</strong> ${info.impact}</small></p>
+                                        <p><small><strong>Перерабатывается:</strong> ${info.recyclable ? '✅ Да' : '❌ Нет'}</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    fullHtml += '</div>';
+                    document.getElementById('fullKnowledgeBase').innerHTML = fullHtml;
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки базы знаний:', error);
+                    document.getElementById('knowledgeBase').innerHTML = `
+                        <div class="alert alert-danger">
+                            Ошибка загрузки базы знаний
+                        </div>
+                    `;
+                });
+        }
+        
+        function showKnowledgeBase() {
+            $('#knowledgeModal').modal('show');
+        }
+        
+        function showMaterialDetails(material) {
+            alert(`Подробная информация о "${material}"\n\nОткрывается в полной базе знаний...`);
+            $('#knowledgeModal').modal('show');
+        }
+        
+        function updateStatistics() {
+            fetch('/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('statTotal').textContent = data.total || 0;
+                    document.getElementById('statRecyclable').textContent = data.recyclable || 0;
+                    document.getElementById('statWithLocation').textContent = data.with_location || 0;
+                    document.getElementById('statAccuracy').textContent = data.accuracy || '0%';
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки статистики:', error);
+                });
+        }
+        
+        function loadHistory() {
+            fetch('/history?limit=5')
+                .then(response => response.json())
+                .then(history => {
+                    const container = document.getElementById('historyList');
+                    
+                    if (!history || history.length === 0) {
+                        container.innerHTML = '<div class="text-center p-4 text-muted">История анализов пуста</div>';
+                        return;
+                    }
+                    
+                    let html = '';
+                    history.forEach(item => {
+                        const badge = item.recyclable ? 
+                            '<span class="recyclable-badge">♻️</span>' : 
+                            '<span class="non-recyclable-badge">⚠️</span>';
+                        
+                        html += `
+                            <div class="history-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>${item.emoji} ${item.material}</strong><br>
+                                        <small class="text-muted">${item.time}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        ${badge}
+                                        <br>
+                                        <small class="text-muted">${Math.round(item.confidence * 100)}%</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    container.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки истории:', error);
+                });
+        }
+        
+        function loadRulesTable() {
+            const rules = {
+                'Пластик PET (1)': { moscow: '✅ Жёлтый', spb: '✅ Жёлтый', kazan: '✅ Жёлтый', minsk: '✅ Жёлтый' },
+                'Тетрапак': { moscow: '✅ Оранжевый', spb: '✅ Оранжевый', kazan: '✅ Оранжевый', minsk: '✅ Оранжевый' },
+                'Органика': { moscow: '✅ Коричневый', spb: '✅ Коричневый*', kazan: '✅ Коричневый', minsk: '✅ Коричневый' },
+                'Стекло': { moscow: '✅ Зелёный', spb: '✅ Зелёный', kazan: '✅ Зелёный', minsk: '✅ Зелёный' },
+                'Бумага/Картон': { moscow: '✅ Синий', spb: '✅ Синий', kazan: '✅ Синий', minsk: '✅ Синий' },
+                'Металл': { moscow: '✅ Серый', spb: '✅ Серый', kazan: '✅ Серый', minsk: '✅ Серый' },
+                'Неперерабатываемый пластик': { moscow: '❌ Чёрный', spb: '❌ Чёрный', kazan: '❌ Чёрный', minsk: '⚠️ Жёлтый*' },
+                'Опасные отходы': { moscow: '❌ Красный', spb: '❌ Красный', kazan: '❌ Красный', minsk: '❌ Красный' }
+            };
+            
+            const table = document.getElementById('rulesTable');
+            let html = '';
+            
+            Object.entries(rules).forEach(([material, cities]) => {
+                html += `
+                    <tr>
+                        <td><strong>${material}</strong></td>
+                        <td><span class="badge ${cities.moscow.includes('✅') ? 'bg-success' : cities.moscow.includes('⚠️') ? 'bg-warning' : 'bg-danger'}">${cities.moscow}</span></td>
+                        <td><span class="badge ${cities.spb.includes('✅') ? 'bg-success' : cities.spb.includes('⚠️') ? 'bg-warning' : 'bg-danger'}">${cities.spb}</span></td>
+                        <td><span class="badge ${cities.kazan.includes('✅') ? 'bg-success' : cities.kazan.includes('⚠️') ? 'bg-warning' : 'bg-danger'}">${cities.kazan}</span></td>
+                        <td><span class="badge ${cities.minsk.includes('✅') ? 'bg-success' : cities.minsk.includes('⚠️') ? 'bg-warning' : 'bg-danger'}">${cities.minsk}</span></td>
+                    </tr>
+                `;
+            });
+            
+            table.innerHTML = html;
+        }
+        
+        function loadCitiesList() {
+            fetch('/cities/list')
+                .then(response => response.json())
+                .then(data => {
+                    const citiesList = document.getElementById('citiesList');
+                    const datalist = document.getElementById('citiesListData');
+                    
+                    let html = '';
+                    let datalistHtml = '';
+                    
+                    data.cities.forEach(city => {
+                        html += `
+                            <div class="col-md-6 mb-2">
+                                <div class="card">
+                                    <div class="card-body p-3">
+                                        <h6 class="mb-1">${city.name}</h6>
+                                        <small class="text-muted">${city.country} • ${city.population.toLocaleString()} чел.</small><br>
+                                        <span class="badge ${city.program === 'advanced' ? 'bg-success' : city.program === 'good' ? 'bg-info' : 'bg-secondary'}">
+                                            ${city.program === 'advanced' ? 'Высокий уровень' : city.program === 'good' ? 'Хороший' : 'Базовый'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        datalistHtml += `<option value="${city.name}">`;
+                    });
+                    
+                    citiesList.innerHTML = html;
+                    datalist.innerHTML = datalistHtml;
+                    document.getElementById('cityCount').textContent = data.total;
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки списка городов:', error);
+                });
+        }
+        
+        function loadCityRules() {
+            if (!currentLocation) {
+                alert('Пожалуйста, сначала укажите ваш город');
+                return;
+            }
+            
+            alert(`Загрузка правил для ${currentLocation.city}...\n(В реальном приложении здесь откроется подробная информация)`);
+        }
+        
+        function getRegionalAdvice() {
+            if (!currentLocation) {
+                alert('Пожалуйста, сначала укажите ваш город');
+                return;
+            }
+            
+            loadRegionalAdvice(currentLocation.city, currentLocation.country);
+            alert(`Советы для ${currentLocation.city} загружены!`);
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').classList.toggle('d-none', !show);
+            document.getElementById('resultContainer').classList.toggle('d-none', true);
+        }
+    </script>
+</body>
+</html>
